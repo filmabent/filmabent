@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { PortfolioGallery } from "@/components/portfolio-gallery";
 import { ContactForm } from "@/components/contact-form";
-import { portfolioQuery } from "@/lib/portfolio.functions";
 import { LanguageSwitch, useLanguage } from "@/components/language";
 import { ScrollLightLeak } from "@/components/scroll-light-leak";
 import { btsPhotos, heroPhoto } from "@/lib/media";
@@ -21,7 +20,6 @@ function TikTokIcon({ className }: { className?: string }) {
 const bts7 = heroPhoto;
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQuery),
   component: Index,
   errorComponent: () => <div className="min-h-screen bg-background p-12 text-foreground">The galleries could not load. Please refresh and try again.</div>,
   notFoundComponent: () => <div>Page not found.</div>,
@@ -43,7 +41,7 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }, { rel: "preload", as: "image", href: heroPhoto.url, fetchpriority: "high" }],
+    links: [{ rel: "canonical", href: "/" }, { rel: "preload", as: "image", href: heroPhoto.url, imageSrcSet: `${heroPhoto.small} 800w, ${heroPhoto.url} 1565w`, imageSizes: "100vw", fetchPriority: "high" }],
   }),
 });
 
@@ -102,7 +100,7 @@ function Index() {
 
       {/* Hero */}
       <section id="top" className="relative flex min-h-screen items-end overflow-hidden">
-        <ReliableImage src={bts7.url} fallback={bts7.fallback} fetchPriority="high" width={1565} height={1037} alt={t("Two cinema cameras in red light", "Zwei Filmkameras in rotem Licht")} className="animate-flicker absolute inset-0 h-full w-full object-cover" />
+        <ReliableImage src={bts7.url} srcSet={`${bts7.small} 800w, ${bts7.url} 1565w`} sizes="100vw" fallback={bts7.fallback} fetchPriority="high" width={1565} height={1037} alt={t("Two cinema cameras in red light", "Zwei Filmkameras in rotem Licht")} className="animate-flicker absolute inset-0 h-full w-full object-cover" />
         <div className="vignette absolute inset-0 opacity-50" />
         <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-6 pb-10">
@@ -242,6 +240,7 @@ function BehindTheScenes() {
   const hovering = useRef(false);
   const focused = useRef(false);
   const stopped = useRef(false);
+  const visible = useRef(false);
   const travel = useRef(0);
   const slide = (d: number) => { travel.current += d * (strip.current?.clientWidth ?? 0) * 0.65; };
   const go = (d: number) => setOpen(i => i === null ? i : (i + d + n) % n);
@@ -264,6 +263,8 @@ function BehindTheScenes() {
       width = next;
     });
     resize.observe(photos);
+    const visibility = new IntersectionObserver(([entry]) => { visible.current = entry?.isIntersecting ?? false; }, { rootMargin: "240px" });
+    visibility.observe(el);
     const onUserScroll = () => { if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; };
     el.addEventListener("scroll", onUserScroll, { passive: true });
     let frame = 0;
@@ -271,6 +272,10 @@ function BehindTheScenes() {
     const tick = (now: number) => {
       const dt = Math.min(now - last, 50);
       last = now;
+      if (!visible.current) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       let distance = 0;
       if (Math.abs(travel.current) > 0.5) {
         distance = motion.matches ? travel.current : travel.current * (1 - Math.exp(-dt / 100));
@@ -288,7 +293,7 @@ function BehindTheScenes() {
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); resize.disconnect(); el.removeEventListener("scroll", onUserScroll); };
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); visibility.disconnect(); el.removeEventListener("scroll", onUserScroll); };
   }, []);
   useEffect(() => {
     if (open === null) return;
@@ -310,7 +315,7 @@ function BehindTheScenes() {
       <div className="bts-track">
         {[0, 1, 2].map(copy => <div ref={copy === 1 ? group : undefined} className="bts-group" key={copy} aria-hidden={copy !== 1}>
           {gallery.map((img, i) => <Button variant="ghost" key={img.src} type="button" tabIndex={copy !== 1 ? -1 : 0} onClick={() => setOpen(i)} aria-label={t(`Open photo ${i + 1}`, `Foto ${i + 1} öffnen`)} className="h-auto shrink-0 cursor-zoom-in rounded-none p-0">
-            <ReliableImage src={img.preview} fallback={img.fallback} loading="lazy" decoding="async" width={img.width} height={img.height} alt={copy === 1 ? t(img.alt, "Hinter den Kulissen am filmabent-Set") : ""} className="h-44 w-auto max-w-none object-contain md:h-56" />
+            <ReliableImage src={img.preview} srcSet={`${img.small} 1x, ${img.preview} 2x`} fallback={img.fallback} loading="lazy" decoding="async" width={img.width} height={img.height} alt={copy === 1 ? t(img.alt, "Hinter den Kulissen am filmabent-Set") : ""} className="h-44 w-auto max-w-none object-contain md:h-56" />
           </Button>)}
         </div>)}
       </div>

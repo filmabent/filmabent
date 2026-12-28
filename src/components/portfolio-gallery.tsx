@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { Clapperboard, Heart, Music, Stars, Film, Play, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { categories, videoSource } from "@/lib/portfolio";
-import { portfolioQuery } from "@/lib/portfolio.functions";
+import { categories, publishedPortfolio, videoSource } from "@/lib/portfolio";
 import { filmThumbnails } from "@/lib/media";
-import { publishedPortfolio } from "@/lib/portfolio";
 import { ReliableImage } from "@/components/reliable-image";
 
 import { useLanguage } from "@/components/language";
@@ -27,7 +24,6 @@ function thumb(url: string) {
 export function PortfolioGallery() {
   const { t } = useLanguage();
   const localizedCategories = categories.map(category => ({ ...category, title: t(category.title, germanCategories[category.slug].title), text: t(category.text, germanCategories[category.slug].text) }));
-  const { data } = useSuspenseQuery(portfolioQuery);
   return <section id="services" className="mx-auto max-w-6xl px-6 pb-16 pt-6 md:pb-20 md:pt-8">
     <div id="work" className="scroll-mt-24">
       <ProjectionHeadline title={t("Shot on feeling", "Mit Gefühl gedreht")} />
@@ -43,7 +39,7 @@ export function PortfolioGallery() {
         </a>;
       })}
     </div>
-    {localizedCategories.map(category => <CategoryGallery key={category.slug} category={category} featured={data.find(row => row.slug === category.slug)?.featured_url ?? ""} />)}
+    {localizedCategories.map(category => <CategoryGallery key={category.slug} category={category} featured={publishedPortfolio.find(row => row.slug === category.slug)?.featured_url ?? ""} />)}
   </section>;
 }
 

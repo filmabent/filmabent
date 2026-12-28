@@ -9,13 +9,12 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Portfolio categories and video URL validation live in a shared browser-safe module so the public gallery and owner editor stay consistent.
-- Public portfolio reads use a publishable-key server function with Query loaders; writes use authenticated server functions and owner-role RLS to prevent visitor edits.
-- Public portfolio reads have a bounded upstream timeout and production-link fallback so storage outages cannot blank video previews or indefinitely delay the page; saved rows take precedence.
+- Portfolio categories, video URL validation and the four fixed production links live in a shared browser-safe module; the public homepage reads them directly without a runtime database request.
 - Photo media uses CDN asset pointers, lightweight lazy-loaded banner previews with intrinsic dimensions, and full-size viewer assets; prioritize the hero image, and fall back once to existing public originals on delivery failure so preview-host asset outages cannot hide photos.
 - ReliableImage checks already-failed SSR images after hydration as well as new error events, so failures before React attaches listeners also recover.
 - Owner roles live in a protected role table and are assigned only after the designated account email is verified, preventing self-assigned privileges.
-- Authentication identity events are subscribed to once in the root; owner views receive scoped events rather than competing auth subscriptions.
+- The public homepage has no authentication subscription; unused owner editing remains outside the public render path.
+- BTS autoplay skips scroll-position writes while the banner is offscreen, avoiding background layout work during initial load and scrolling elsewhere.
 - BTS autoplay and manual arrows share one scrollLeft-based animation loop with duplicated image groups, so manual movement and seamless looping never compete.
 - Scroll light leaks use global effect tokens and a pointer-transparent screen-blended overlay above page imagery but below navigation and viewers, so effects continue over the hero without applying media filters; respect reduced motion.
 - English/German display text uses a shared root language context with English SSR defaults and a hydration-safe saved preference; canonical portfolio slugs and data stay language-independent.

@@ -1,5 +1,7 @@
 # filmabent site
 
+- [ ] Speed up page and photo loading without changing the design; remove unused runtime data/auth work and offscreen banner work.
+
 - [x] Recover hero, banner and viewer photos when asset delivery fails; test with blocked asset requests.
 
 - [x] Restore video thumbnails when portfolio storage is unavailable.
