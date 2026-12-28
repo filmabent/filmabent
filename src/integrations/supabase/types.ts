@@ -17,19 +17,20 @@ export type Database = {
       portfolio_categories: {
         Row: {
           featured_url: string
-          gallery_urls: Json
+          gallery_urls: NonNullable<Json>
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           featured_url?: string
-          gallery_urls?: Json
+          gallery_urls?: NonNullable<Json>
           slug: string
           updated_at?: string
         }
         Update: {
           featured_url?: string
-          gallery_urls?: Json
+          gallery_urls?: NonNullable<Json>
           slug?: string
           updated_at?: string
         }
@@ -41,6 +42,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
