@@ -1,6 +1,6 @@
 # filmabent site
 
-- [ ] Speed up page and photo loading without changing the design; remove unused runtime data/auth work and offscreen banner work.
+- [x] Speed up page and photo loading without changing the design; remove unused runtime data/auth work, skip offscreen banner writes, and select smaller responsive photo variants. Verified mobile, desktop and blocked-image recovery.
 
 - [x] Recover hero, banner and viewer photos when asset delivery fails; test with blocked asset requests.
 
